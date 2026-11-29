@@ -139,6 +139,57 @@ router.post(
   }
 );
 
+// ── POST /api/auth/reset-password ───────────────────────────
+// Allows user to reset their password using their registered email
+router.post(
+  '/reset-password',
+  [
+    body('email')
+      .trim()
+      .isEmail()
+      .withMessage('Please provide a valid email')
+      .normalizeEmail(),
+    body('newPassword')
+      .isLength({ min: 8 })
+      .withMessage('Password must be at least 8 characters long')
+      .matches(/[A-Z]/)
+      .withMessage('Password must contain at least one uppercase letter')
+      .matches(/[a-z]/)
+      .withMessage('Password must contain at least one lowercase letter')
+      .matches(/[0-9]/)
+      .withMessage('Password must contain at least one number')
+      .matches(/[\W_]/)
+      .withMessage('Password must contain at least one special character (!@#$%^&* etc.)'),
+  ],
+  async (req, res, next) => {
+    try {
+      const errorResponse = handleValidation(req, res);
+      if (errorResponse) return;
+
+      const { email, newPassword } = req.body;
+
+      const user = await User.findOne({ email });
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'No account found with this email address.',
+        });
+      }
+
+      // Assign new password (userSchema pre('save') hook will automatically re-hash it)
+      user.password = newPassword;
+      await user.save();
+
+      res.json({
+        success: true,
+        message: 'Password reset successfully! You can now sign in with your new password.',
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 // ── GET /api/auth/me ─────────────────────────────────────────
 router.get('/me', auth, async (req, res) => {
   res.json({
