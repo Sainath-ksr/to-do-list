@@ -256,9 +256,9 @@ body {
 }
 
 .btn-logout {
-  background: rgba(244, 63, 94, 0.1);
-  color: #fb7185;
-  border: 1px solid rgba(244, 63, 94, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  border: 1px solid var(--glass-border);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   font-size: 0.8rem;
@@ -271,10 +271,64 @@ body {
 }
 
 .btn-logout:hover {
-  background: rgba(244, 63, 94, 0.2);
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-delete-account {
+  background: rgba(244, 63, 94, 0.1);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.25);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-delete-account:hover {
+  background: rgba(244, 63, 94, 0.22);
   border-color: var(--accent-rose);
   color: #fff;
   transform: translateY(-1px);
+}
+
+/* ── Modal Overlay ─────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+  animation: modalOverlayFade 0.2s ease;
+}
+
+.modal-content {
+  max-width: 440px;
+  width: 100%;
+  animation: modalPopup 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+@keyframes modalOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPopup {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* ── Interactive Progress & Stats Overview ────── */

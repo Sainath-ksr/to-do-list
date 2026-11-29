@@ -2,6 +2,7 @@ const express = require('express');
 const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Task = require('../models/Task');
 const { auth, JWT_SECRET } = require('../middleware/auth');
 
 const router = express.Router();
@@ -37,8 +38,16 @@ router.post(
       .withMessage('Please provide a valid email')
       .normalizeEmail(),
     body('password')
-      .isLength({ min: 6 })
-      .withMessage('Password must be at least 6 characters long'),
+      .isLength({ min: 8 })
+      .withMessage('Password must be at least 8 characters long')
+      .matches(/[A-Z]/)
+      .withMessage('Password must contain at least one uppercase letter')
+      .matches(/[a-z]/)
+      .withMessage('Password must contain at least one lowercase letter')
+      .matches(/[0-9]/)
+      .withMessage('Password must contain at least one number')
+      .matches(/[\W_]/)
+      .withMessage('Password must contain at least one special character (!@#$%^&* etc.)'),
   ],
   async (req, res, next) => {
     try {
@@ -142,6 +151,27 @@ router.get('/me', auth, async (req, res) => {
       },
     },
   });
+});
+
+// ── DELETE /api/auth/account ──────────────────────────────────
+// Permanently deletes the user account and all tasks belonging to them
+router.delete('/account', auth, async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+
+    // Remove all tasks associated with this user
+    await Task.deleteMany({ user: userId });
+
+    // Remove user account
+    await User.findByIdAndDelete(userId);
+
+    res.json({
+      success: true,
+      message: 'Account and associated data deleted successfully',
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

@@ -31,9 +31,10 @@ api.interceptors.response.use(
 );
 
 // Auth endpoints
-export const register = (data) => api.post('/auth/register', data);
-export const login    = (data) => api.post('/auth/login', data);
-export const getMe    = ()     => api.get('/auth/me');
+export const register      = (data) => api.post('/auth/register', data);
+export const login         = (data) => api.post('/auth/login', data);
+export const getMe         = ()     => api.get('/auth/me');
+export const deleteAccount = ()     => api.delete('/auth/account');
 
 // Task endpoints
 export const getTasks       = (params = {}) => api.get('/tasks', { params });

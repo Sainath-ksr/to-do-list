@@ -26,7 +26,26 @@ export default function App() {
     }
   });
 
-  const [tasks, setTasks] = useState([]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    try {
+      await api.deleteAccount();
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null);
+      setTasks([]);
+      setStats({ total: 0, completed: 0, active: 0, overdue: 0 });
+      setShowDeleteModal(false);
+      addToast('Your account and all tasks have been permanently deleted', 'success');
+    } catch (err) {
+      addToast(err?.response?.data?.message || 'Failed to delete account');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
   const [stats, setStats] = useState({ total: 0, completed: 0, active: 0, overdue: 0 });
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState({ status: 'all', category: 'All' });
@@ -154,6 +173,13 @@ export default function App() {
               <button onClick={handleLogout} className="btn-logout" title="Log out">
                 Sign Out
               </button>
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                className="btn-delete-account"
+                title="Permanently delete account"
+              >
+                Delete Account
+              </button>
             </div>
           )}
         </div>
@@ -224,6 +250,42 @@ export default function App() {
           </div>
         ))}
       </div>
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="modal-overlay">
+          <div className="modal-content card">
+            <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--accent-rose)', marginBottom: '10px' }}>
+              ⚠️ Delete Account Permanently?
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '20px', lineHeight: 1.5 }}>
+              This action <strong>cannot be undone</strong>. All your saved tasks, categories, and account information will be permanently deleted from our servers.
+            </p>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowDeleteModal(false)}
+                disabled={deleteLoading}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                style={{
+                  background: 'var(--accent-rose)',
+                  color: '#fff',
+                  boxShadow: '0 4px 14px rgba(244,63,94,0.4)',
+                }}
+                onClick={handleDeleteAccount}
+                disabled={deleteLoading}
+              >
+                {deleteLoading ? 'Deleting...' : 'Yes, Delete My Account'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
