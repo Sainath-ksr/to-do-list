@@ -46,6 +46,7 @@ export default function App() {
       setDeleteLoading(false);
     }
   };
+  const [tasks, setTasks] = useState([]);
   const [stats, setStats] = useState({ total: 0, completed: 0, active: 0, overdue: 0 });
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState({ status: 'all', category: 'All' });
