@@ -7,7 +7,9 @@ export default function AuthModal({ onLoginSuccess, onError }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resetSuccessMessage, setResetSuccessMessage] = useState('');
 
@@ -24,6 +26,7 @@ export default function AuthModal({ onLoginSuccess, onError }) {
 
   const passedCount = checks.filter((c) => c.valid).length;
   const isStrong = passedCount === checks.length;
+  const passwordsMatch = password.length > 0 && password === confirmPassword;
 
   const strengthMeta = useMemo(() => {
     if (!password) return { label: '', color: '', percent: 0 };
@@ -35,6 +38,7 @@ export default function AuthModal({ onLoginSuccess, onError }) {
   const switchMode = (newMode) => {
     setMode(newMode);
     setPassword('');
+    setConfirmPassword('');
     setResetSuccessMessage('');
   };
 
@@ -55,6 +59,10 @@ export default function AuthModal({ onLoginSuccess, onError }) {
         onError('Please meet all strong password requirements for your new password.');
         return;
       }
+      if (password !== confirmPassword) {
+        onError('New password and confirm password do not match.');
+        return;
+      }
     }
 
     setLoading(true);
@@ -70,6 +78,7 @@ export default function AuthModal({ onLoginSuccess, onError }) {
         const res = await resetPassword({ email, newPassword: password });
         setResetSuccessMessage(res.data.message || 'Password reset successfully!');
         setPassword('');
+        setConfirmPassword('');
       }
     } catch (err) {
       onError(err?.response?.data?.message || 'Action failed. Please try again.');
@@ -90,7 +99,7 @@ export default function AuthModal({ onLoginSuccess, onError }) {
           <p className="auth-subtitle">
             {mode === 'register' && 'Sign up with your email to start organizing your projects and personal tasks.'}
             {mode === 'login' && 'Sign in to access your synchronized tasks, categories, and calendar.'}
-            {mode === 'forgot' && 'Enter your registered email and choose a new secure password.'}
+            {mode === 'forgot' && 'Enter your registered email, choose your new password, and confirm it.'}
           </p>
         </div>
 
@@ -148,6 +157,7 @@ export default function AuthModal({ onLoginSuccess, onError }) {
               />
             </div>
 
+            {/* Password Field */}
             <div className="form-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label htmlFor="password">
@@ -249,17 +259,71 @@ export default function AuthModal({ onLoginSuccess, onError }) {
               )}
             </div>
 
+            {/* Confirm New Password Field (Specifically in Forgot Password mode) */}
+            {mode === 'forgot' && (
+              <div className="form-group">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label htmlFor="confirmPassword">Confirm New Password</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--text-muted)',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      padding: 0,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {showConfirmPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder="Re-enter your new password to confirm"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                />
+
+                {confirmPassword && (
+                  <div
+                    style={{
+                      marginTop: '6px',
+                      fontSize: '0.76rem',
+                      fontWeight: 600,
+                      color: passwordsMatch ? '#10b981' : '#f43f5e',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <span>{passwordsMatch ? '✓' : '✕'}</span>
+                    <span>{passwordsMatch ? 'Passwords match perfectly' : 'Passwords do not match yet'}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               type="submit"
               className="btn-primary auth-submit-btn"
-              disabled={loading || ((mode === 'register' || mode === 'forgot') && !isStrong)}
+              disabled={
+                loading ||
+                (mode === 'register' && !isStrong) ||
+                (mode === 'forgot' && (!isStrong || !passwordsMatch))
+              }
             >
               {loading
                 ? 'Processing...'
                 : mode === 'register'
                 ? 'Create Secure Account ✨'
                 : mode === 'forgot'
-                ? 'Reset & Update Password 🔒'
+                ? 'Reset & Confirm Password 🔒'
                 : 'Sign In →'}
             </button>
           </form>
