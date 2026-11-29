@@ -15,9 +15,7 @@ const PORT = process.env.PORT || 5000;
 
 console.log(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
 console.log(`🔧 Port: ${PORT}`);
-const maskedUri = (process.env.MONGODB_URI || '').replace(/:([^@]+)@/, ':****@');
 console.log(`🔧 MONGODB_URI: ${process.env.MONGODB_URI ? '✅ Set' : '❌ Not set'}`);
-console.log(`🔧 MONGODB_URI (masked): ${maskedUri}`);
 console.log(`🔧 JWT_SECRET: ${process.env.JWT_SECRET ? '✅ Set' : '❌ Not set'}`);
 
 // ── Middleware ───────────────────────────────────────────────
