@@ -171,16 +171,18 @@ export default function App() {
                 <span className="user-name">{user.name}</span>
                 <span className="user-email">{user.email}</span>
               </div>
-              <button onClick={handleLogout} className="btn-logout" title="Log out">
-                Sign Out
-              </button>
-              <button
-                onClick={() => setShowDeleteModal(true)}
-                className="btn-delete-account"
-                title="Permanently delete account"
-              >
-                Delete Account
-              </button>
+              <div className="user-actions-row">
+                <button onClick={handleLogout} className="btn-logout" title="Log out">
+                  Sign Out
+                </button>
+                <button
+                  onClick={() => setShowDeleteModal(true)}
+                  className="btn-delete-account"
+                  title="Permanently delete account"
+                >
+                  Delete Account
+                </button>
+              </div>
             </div>
           )}
         </div>

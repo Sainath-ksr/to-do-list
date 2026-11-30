@@ -3,15 +3,17 @@ const CATEGORIES = ['All', 'General', 'Work', 'Personal', 'Shopping', 'Health', 
 export default function FilterBar({ filter, onFilterChange }) {
   return (
     <div className="filter-bar">
-      {['all', 'active', 'completed'].map((f) => (
-        <button
-          key={f}
-          className={`filter-chip ${filter.status === f ? 'active' : ''}`}
-          onClick={() => onFilterChange({ ...filter, status: f })}
-        >
-          {f === 'all' ? 'All Tasks' : f.charAt(0).toUpperCase() + f.slice(1)}
-        </button>
-      ))}
+      <div className="filter-bar-chips">
+        {['all', 'active', 'completed'].map((f) => (
+          <button
+            key={f}
+            className={`filter-chip ${filter.status === f ? 'active' : ''}`}
+            onClick={() => onFilterChange({ ...filter, status: f })}
+          >
+            {f === 'all' ? 'All Tasks' : f.charAt(0).toUpperCase() + f.slice(1)}
+          </button>
+        ))}
+      </div>
       <div className="filter-spacer" />
       <select
         className="filter-category-select"
